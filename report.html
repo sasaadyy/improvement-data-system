@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>Report</title>
+  <link rel="stylesheet" href="/css/style.css" />
+  <style>
+    /* ================= SIDEBAR TOGGLE ================= */
+    .sidebar {
+      transition: transform 0.25s ease, width 0.25s ease, padding 0.25s ease;
+      width: 250px;
+      min-width: 250px;
+      position: relative;
+    }
+    .main-content {
+      transition: margin-left 0.25s ease, width 0.25s ease;
+    }
+    body.sidebar-hidden .sidebar {
+      transform: translateX(-100%);
+      width: 0;
+      min-width: 0;
+      overflow: hidden;
+      padding: 0;
+    }
+    body.sidebar-hidden .main-content {
+      margin-left: 0;
+      width: 100%;
+    }
+    body.sidebar-hidden .topbar {
+      padding-left: 64px;
+    }
+
+    /* Tombol Close di dalam Sidebar */
+    .burger-btn-sidebar {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      background: transparent;
+      border: none;
+      color: white;
+      font-size: 20px;
+      cursor: pointer;
+      padding: 5px;
+      border-radius: 4px;
+      transition: background 0.15s;
+    }
+    .burger-btn-sidebar:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    /* Tombol melayang untuk buka sidebar jika sedang tertutup */
+    .floating-burger-btn {
+      display: none;
+      position: fixed;
+      top: 15px;
+      left: 15px;
+      z-index: 1000;
+      background: #1e3a8a;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      width: 40px;
+      height: 40px;
+      font-size: 20px;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+      align-items: center;
+      justify-content: center;
+    }
+    body.sidebar-hidden .floating-burger-btn {
+      display: flex;
+    }
+
+    .role-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: #eff6ff;
+      color: #1e3a8a;
+      border: 1px solid #bfdbfe;
+    }
+    .role-pill.atasan {
+      background: #fffbeb;
+      color: #92400e;
+      border-color: #fde68a;
+    }
+    .role-pill.admin {
+      background: #f5f3ff;
+      color: #5b21b6;
+      border-color: #ddd6fe;
+    }
+
+    .badge-gb1 {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #fef3c7;
+      color: #92400e;
+      white-space: nowrap;
+    }
+    .badge-gb2 {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #e0e7ff;
+      color: #3730a3;
+      white-space: nowrap;
+    }
+
+    .filter-grid-5 {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 14px;
+      align-items: end;
+    }
+    .filter-grid-5 .form-row {
+      margin-bottom: 0;
+    }
+    .filter-grid-5 .form-row input,
+    .filter-grid-5 .form-row select {
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .filter-col-factory {
+      grid-column: span 2;
+    }
+    .filter-col-type {
+      grid-column: span 3;
+    }
+    .filter-col-date {
+      grid-column: span 2;
+    }
+    .filter-col-search {
+      grid-column: span 5;
+    }
+    .filter-grid-5.multi-factory .filter-col-type {
+      grid-column: span 2;
+    }
+    .filter-grid-5.multi-factory .filter-col-search {
+      grid-column: span 4;
+    }
+
+    @media (max-width: 1100px) {
+      .filter-col-factory,
+      .filter-col-type,
+      .filter-col-date,
+      .filter-grid-5.multi-factory .filter-col-type {
+        grid-column: span 6;
+      }
+      .filter-col-search,
+      .filter-grid-5.multi-factory .filter-col-search {
+        grid-column: span 12;
+      }
+    }
+    @media (max-width: 560px) {
+      .filter-col-factory,
+      .filter-col-type,
+      .filter-col-date,
+      .filter-col-search,
+      .filter-grid-5.multi-factory .filter-col-type,
+      .filter-grid-5.multi-factory .filter-col-search {
+        grid-column: span 12;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- TOMBOL MELAYANG (Muncul saat sidebar tertutup) -->
+  <button type="button" class="floating-burger-btn" onclick="toggleSidebar()" title="Buka Sidebar">☰</button>
+
+  <div class="sidebar" id="sidebarNav">
+    <button type="button" class="burger-btn-sidebar" onclick="toggleSidebar()" title="Tutup Sidebar">✕</button>
+    <h2 id="sidebarFactoryTitle" style="padding-right: 30px;">Factory Golf Ball</h2>
+    <a href="/dashboard.html">📊 Dashboard</a>
+    <a href="/input-in.html" data-menu="input-in">📥 Input IN</a>
+    <a href="/input-out.html" data-menu="input-out">📤 Input OUT</a>
+    <a href="/report.html" class="active" data-menu="report">📑 Report</a>
+    <a href="/data-movement.html" data-menu="movement">🔄 Data Movement</a>
+    <a href="/stock-opname.html" data-menu="stock-opname">📋 Stock Opname</a>
+    <a href="/master-data.html" data-menu="master-data">🗄️ Master Data</a>
+    <a href="/index.html" style="margin-top: auto;" onclick="handleLogout(event)">🚪 Logout</a>
+  </div>
+
+  <div class="main-content">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h3 id="topbarPageTitle" style="margin:0;">Report Data</h3>
+      </div>
+      <div>
+        <span id="topbarRoleBadge" class="role-pill">Role: -</span>
+      </div>
+    </div>
+    <div class="container">
+      <!-- RINGKASAN REPORT (TERMASUK PENDING) -->
+      <div class="grid-3" style="margin-bottom: 16px;">
+        <div class="card" style="padding: 16px;">
+          <div style="font-size: 13px; color: #64748b;">Total Qty IN</div>
+          <div id="sumQtyIn" style="font-size: 22px; font-weight: bold; color: #059669;">0</div>
+        </div>
+        <div class="card" style="padding: 16px;">
+          <div style="font-size: 13px; color: #64748b;">Total Qty OUT (Termasuk Pending)</div>
+          <div id="sumQtyOut" style="font-size: 22px; font-weight: bold; color: #dc2626;">0</div>
+        </div>
+        <div class="card" style="padding: 16px;">
+          <div style="font-size: 13px; color: #64748b;">Saldo Akhir Stok (Termasuk Pending)</div>
+          <div id="sumSaldo" style="font-size: 22px; font-weight: bold; color: #1e3a8a;">0</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="filter-grid-5" id="filterGridReport">
+          <div class="form-row filter-col-factory" id="wrapperFilterFactory">
+            <label for="filterFactory">Filter Factory</label>
+            <select id="filterFactory" onchange="renderReport()">
+              <option value="ALL">Semua Factory (I &amp; II)</option>
+              <option value="GB1">Factory I</option>
+              <option value="GB2">Factory II</option>
+            </select>
+          </div>
+          <div class="form-row filter-col-type">
+            <label for="filterType">Filter Tipe</label>
+            <select id="filterType" onchange="renderReport()">
+              <option value="all">Semua Tipe</option>
+              <option value="IN">IN</option>
+              <option value="OUT_EXPORT">OUT Export</option>
+              <option value="OUT_SCRAP">OUT Scrap</option>
+              <option value="OUT_MOVE_PRODUKSI">OUT Move to Produksi</option>
+            </select>
+          </div>
+          <div class="form-row filter-col-date">
+            <label for="startDate">Dari Tanggal</label>
+            <input type="date" id="startDate" onchange="renderReport()" />
+          </div>
+          <div class="form-row filter-col-date">
+            <label for="endDate">Sampai Tanggal</label>
+            <input type="date" id="endDate" onchange="renderReport()" />
+          </div>
+          <div class="form-row filter-col-search">
+            <label for="searchPart">Cari Semua Kolom</label>
+            <input
+              type="text"
+              id="searchPart"
+              placeholder="Doc No, PIC, Item, Part, Remarks..."
+              oninput="renderReport()"
+            />
+          </div>
+        </div>
+        <div style="display:flex; gap:10px; margin-top:14px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary" onclick="resetFilter()">Reset</button>
+          <button type="button" class="btn btn-success" onclick="exportExcel()">Export ke Excel</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <table>
+          <thead>
+            <tr>
+              <th>Doc Number</th>
+              <th id="thFactoryReport">Factory</th>
+              <th>Tipe</th>
+              <th>Tanggal</th>
+              <th>PIC</th>
+              <th>Item</th>
+              <th>Part Name</th>
+              <th>Part Number</th>
+              <th>Qty</th>
+              <th>Remarks</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="reportBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ================= SIDEBAR TOGGLE =================
+    const SIDEBAR_STATE_KEY = 'sidebar_hidden';
+
+    function applySidebarState() {
+      const isHidden = localStorage.getItem(SIDEBAR_STATE_KEY) === 'true';
+      document.body.classList.toggle('sidebar-hidden', isHidden);
+    }
+
+    function toggleSidebar() {
+      const nextHidden = !document.body.classList.contains('sidebar-hidden');
+      localStorage.setItem(SIDEBAR_STATE_KEY, nextHidden ? 'true' : 'false');
+      applySidebarState();
+    }
+
+    applySidebarState();
+
+    // ================= SESSION & ROLE =================
+    const SESSION_STORAGE_KEY = 'current_user';
+
+    function getCurrentUser() {
+      try {
+        const raw = localStorage.getItem(SESSION_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    const currentUser = getCurrentUser();
+    if (!currentUser || !currentUser.role) {
+      window.location.href = '/index.html';
+    }
+
+    const userRole = currentUser?.role || '';
+    const isAtasan = userRole === 'atasan';
+    const isStaff = userRole === 'staff';
+    const isAdmin = userRole === 'admin';
+
+    function handleLogout(e) {
+      if (e) e.preventDefault();
+      localStorage.removeItem(SESSION_STORAGE_KEY);
+      window.location.href = '/index.html';
+    }
+
+    function normalizeFactoryCode(val) {
+      const s = String(val ?? '').trim().toUpperCase();
+      if (
+        s === 'GB2' ||
+        s === 'II' ||
+        s === '2' ||
+        s === 'FACTORY II' ||
+        s === 'FACTORY 2' ||
+        s === 'FACTORY2' ||
+        s === 'FACTORY GOLF BALL 2'
+      ) {
+        return 'GB2';
+      }
+      return 'GB1';
+    }
+
+    function getRoleScopeInfo() {
+      const subRole = String(currentUser?.sub_role || '').trim().toLowerCase();
+      const factoryCode = String(currentUser?.factory_code || '').trim().toUpperCase();
+      const username = String(currentUser?.username || '').trim().toLowerCase();
+
+      if (isAtasan || isAdmin) {
+        return { mode: 'multi', lockedFactory: null };
+      }
+      if (subRole === 'gb2' || factoryCode === 'II' || factoryCode === 'GB2' || username === 'staff_gb2') {
+        return { mode: 'single', lockedFactory: 'GB2' };
+      }
+      return { mode: 'single', lockedFactory: 'GB1' };
+    }
+
+    function getDocFactoryKey(doc) {
+      const rawFactory = doc?.factory_key || doc?.factory_code || doc?.factoryCode || doc?.factory;
+      if (rawFactory) {
+        return normalizeFactoryCode(rawFactory);
+      }
+      const docNo = String(doc?.request_no || doc?.doc_no || doc?.doc_number || '').toUpperCase();
+      if (docNo.includes('-II-')) {
+        return 'GB2';
+      }
+      return 'GB1';
+    }
+
+    function getFactoryLabel(factoryKey) {
+      return normalizeFactoryCode(factoryKey) === 'GB2' ? 'Factory II' : 'Factory I';
+    }
+
+    function getFactoryBadgeHtml(factoryKey) {
+      return normalizeFactoryCode(factoryKey) === 'GB2'
+        ? '<span class="badge-gb2">Factory II</span>'
+        : '<span class="badge-gb1">Factory I</span>';
+    }
+
+    function getEffectiveFactoryScope() {
+      const scopeInfo = getRoleScopeInfo();
+      if (scopeInfo.mode === 'single') return scopeInfo.lockedFactory;
+      const filterEl = document.getElementById('filterFactory');
+      return filterEl ? filterEl.value : 'ALL';
+    }
+
+    function applyRoleLayout() {
+      if (!currentUser) return;
+
+      const sidebarTitle = document.getElementById('sidebarFactoryTitle');
+      const topbarTitle = document.getElementById('topbarPageTitle');
+      const roleBadge = document.getElementById('topbarRoleBadge');
+      const scopeInfo = getRoleScopeInfo();
+      const wrapperFilterFactory = document.getElementById('wrapperFilterFactory');
+      const filterFactoryEl = document.getElementById('filterFactory');
+      const thFactoryReport = document.getElementById('thFactoryReport');
+      const filterGridReport = document.getElementById('filterGridReport');
+
+      if (isStaff) {
+        const defaultName = scopeInfo.lockedFactory === 'GB2' ? 'Factory Golf Ball 2' : 'Factory Golf Ball 1';
+        sidebarTitle.textContent = currentUser.factory_name || defaultName;
+        topbarTitle.textContent = `Report Data — ${getFactoryLabel(scopeInfo.lockedFactory)}`;
+        roleBadge.textContent = `👤 ${currentUser.display_name || currentUser.role_label}`;
+      } else if (isAtasan) {
+        sidebarTitle.textContent = 'Factory Golf Ball 1 & 2';
+        roleBadge.textContent = `👔 ${currentUser.display_name || 'Atasan'}`;
+        roleBadge.classList.add('atasan');
+      } else if (isAdmin) {
+        sidebarTitle.textContent = 'Factory Golf Ball 1 & 2';
+        roleBadge.textContent = `🛠️ ${currentUser.display_name || 'Admin'}`;
+        roleBadge.classList.add('admin');
+      }
+
+      if (scopeInfo.mode === 'single') {
+        if (filterFactoryEl) filterFactoryEl.value = scopeInfo.lockedFactory;
+        if (wrapperFilterFactory) wrapperFilterFactory.style.display = 'none';
+        if (thFactoryReport) thFactoryReport.style.display = 'none';
+        if (filterGridReport) filterGridReport.classList.remove('multi-factory');
+      } else {
+        if (wrapperFilterFactory) wrapperFilterFactory.style.display = '';
+        if (thFactoryReport) thFactoryReport.style.display = '';
+        if (filterGridReport) filterGridReport.classList.add('multi-factory');
+      }
+
+      const menuIn = document.querySelector('[data-menu="input-in"]');
+      const menuOut = document.querySelector('[data-menu="input-out"]');
+      const menuOpname = document.querySelector('[data-menu="stock-opname"]');
+      const menuMaster = document.querySelector('[data-menu="master-data"]');
+
+      if (isAtasan || isAdmin) {
+        if (menuIn) menuIn.style.display = 'none';
+        if (menuOut) menuOut.style.display = 'none';
+        if (menuOpname) menuOpname.style.display = '';
+        if (menuMaster) menuMaster.style.display = '';
+      } else if (isStaff) {
+        if (menuIn) menuIn.style.display = '';
+        if (menuOut) menuOut.style.display = '';
+        if (menuOpname) menuOpname.style.display = '';
+        if (menuMaster) menuMaster.style.display = '';
+      }
+    }
+
+    let filteredRows = [];
+
+    const escHtml = (val) => String(val ?? '').replace(/[&<>"']/g, (ch) => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    }[ch]));
+
+    function getDocNumber(doc) {
+      return doc.request_no || doc.doc_no || doc.doc_number || '';
+    }
+
+    function getOutSubType(doc) {
+      if (!doc || doc.type !== 'OUT') return null;
+      if (doc.out_type === 'scrap') return 'scrap';
+      if (doc.out_type === 'move_produksi') return 'move_produksi';
+      const docNo = String(getDocNumber(doc) || '').toUpperCase();
+      if (docNo.startsWith('SCR-')) return 'scrap';
+      if (docNo.startsWith('MTP-')) return 'move_produksi';
+      return 'export';
+    }
+
+    function getTypeDisplayLabel(doc) {
+      if (doc.type === 'OUT') {
+        const sub = getOutSubType(doc);
+        if (sub === 'scrap') return 'OUT (Scrap)';
+        if (sub === 'move_produksi') return 'OUT (Move to Produksi)';
+        return 'OUT (Export)';
+      }
+      return doc.type || '-';
+    }
+
+    function getDocRemarksText(doc) {
+      if (getOutSubType(doc) === 'move_produksi') {
+        const dest = String(doc.production_destination ?? '').trim();
+        if (dest) {
+          return dest.toLowerCase().startsWith('move to ') ? dest : `Move to ${dest}`;
+        }
+        if (doc.remarks !== undefined && doc.remarks !== null && String(doc.remarks).trim() !== '') {
+          return String(doc.remarks).trim();
+        }
+        return 'Move to Produksi';
+      }
+      if (doc.remarks !== undefined && doc.remarks !== null && String(doc.remarks).trim() !== '') {
+        return String(doc.remarks).trim();
+      }
+      return doc.purpose || '-';
+    }
+
+    function matchesTypeFilter(doc, filterType) {
+      if (filterType === 'all') return true;
+      if (filterType === 'IN') return doc.type === 'IN';
+      if (filterType === 'OUT') return doc.type === 'OUT';
+      const sub = getOutSubType(doc);
+      if (filterType === 'OUT_SCRAP') return doc.type === 'OUT' && sub === 'scrap';
+      if (filterType === 'OUT_MOVE_PRODUKSI') return doc.type === 'OUT' && sub === 'move_produksi';
+      if (filterType === 'OUT_EXPORT') return doc.type === 'OUT' && sub === 'export';
+      return true;
+    }
+
+    function isValidSystemDoc(doc) {
+      if (!doc || !doc.type) return false;
+      const docNo = getDocNumber(doc);
+      if (!docNo) return false;
+
+      if (doc.type === 'OUT') {
+        const validStatus = ['pending', 'approved', 'rejected', 'completed'].includes(doc.status || 'pending');
+        const validPrefix =
+          docNo.startsWith('OUT-I-') ||
+          docNo.startsWith('SCR-I-') ||
+          docNo.startsWith('MTP-I-') ||
+          docNo.startsWith('OUT-II-') ||
+          docNo.startsWith('SCR-II-') ||
+          docNo.startsWith('MTP-II-') ||
+          docNo.startsWith('OUT-') ||
+          docNo.startsWith('SCR-') ||
+          docNo.startsWith('MTP-');
+        return validStatus && validPrefix;
+      }
+
+      if (doc.type === 'IN') {
+        return true;
+      }
+
+      return false;
+    }
+
+    function normalizeDocItems(doc) {
+      if (Array.isArray(doc.items) && doc.items.length > 0) {
+        return doc.items.map(it => ({
+          item: it.category || it.item || '-',
+          part_name: it.part_name || '-',
+          part_no: it.part_no || '-',
+          unit: it.unit || '',
+          qty: doc.type === 'IN' ? Number(it.qty || 0) : Number(it.qty_out ?? it.qty ?? 0)
+        }));
+      }
+      if (doc.item) {
+        return [{
+          item: doc.item.category || doc.item.item || '-',
+          part_name: doc.item.part_name || '-',
+          part_no: doc.item.part_no || '-',
+          unit: doc.item.unit || '',
+          qty: Number(doc.item.qty ?? doc.item.qty_out ?? 0)
+        }];
+      }
+      return [];
+    }
+
+    function hitungRingkasanSinkron(validReqs) {
+      let totalIn = 0;
+      let totalOutAll = 0;
+
+      validReqs.forEach(r => {
+        const items = normalizeDocItems(r);
+        if (r.type === 'IN') {
+          items.forEach(it => { totalIn += Number(it.qty || 0); });
+        } else if (r.type === 'OUT' && (r.status || 'pending') !== 'rejected') {
+          items.forEach(it => { totalOutAll += Number(it.qty || 0); });
+        }
+      });
+
+      document.getElementById('sumQtyIn').textContent = totalIn.toLocaleString('id-ID');
+      document.getElementById('sumQtyOut').textContent = totalOutAll.toLocaleString('id-ID');
+      document.getElementById('sumSaldo').textContent = (totalIn - totalOutAll).toLocaleString('id-ID');
+    }
+
+    function resetFilter() {
+      const scopeInfo = getRoleScopeInfo();
+      if (scopeInfo.mode === 'multi') {
+        document.getElementById('filterFactory').value = 'ALL';
+      }
+      document.getElementById('filterType').value = 'all';
+      document.getElementById('startDate').value = '';
+      document.getElementById('endDate').value = '';
+      document.getElementById('searchPart').value = '';
+      renderReport();
+    }
+
+    function matchesAllColumns(row, keyword) {
+      if (!keyword) return true;
+      const qtyFormatted = `${Number(row.qty || 0).toLocaleString('id-ID')} ${row.unit || ''}`;
+      const searchableText = [
+        row.doc_number,
+        row.factory_label,
+        row.type,
+        row.tanggal,
+        row.pic,
+        row.item,
+        row.part_name,
+        row.part_no,
+        row.qty,
+        row.unit,
+        qtyFormatted,
+        row.remarks,
+        row.status
+      ]
+        .map(v => String(v ?? '').toLowerCase())
+        .join(' | ');
+
+      return searchableText.includes(keyword);
+    }
+
+    function renderReport() {
+      const scopeInfo = getRoleScopeInfo();
+      const showFactoryCol = scopeInfo.mode === 'multi';
+      const factoryScope = getEffectiveFactoryScope();
+
+      const type = document.getElementById('filterType').value;
+      const start = document.getElementById('startDate').value;
+      const end = document.getElementById('endDate').value;
+      const keyword = document.getElementById('searchPart').value.trim().toLowerCase();
+
+      const allReqs = JSON.parse(localStorage.getItem('requests') || '[]');
+      const validReqs = allReqs
+        .filter(isValidSystemDoc)
+        .filter(r => factoryScope === 'ALL' || getDocFactoryKey(r) === factoryScope);
+
+      hitungRingkasanSinkron(validReqs);
+
+      const matchedDocs = validReqs
+        .filter(r => {
+          const matchType = matchesTypeFilter(r, type);
+          let matchDate = true;
+          if (start) matchDate = matchDate && (r.tanggal >= start);
+          if (end) matchDate = matchDate && (r.tanggal <= end);
+          return matchType && matchDate;
+        })
+        .sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+
+      const rawRows = [];
+
+      matchedDocs.forEach(r => {
+        const items = normalizeDocItems(r);
+        const docNumber = getDocNumber(r) || '-';
+        const factoryKey = getDocFactoryKey(r);
+        const factoryLabel = getFactoryLabel(factoryKey);
+        const typeLabel = getTypeDisplayLabel(r);
+        const pic = r.surindo_pic || r.pic || '-';
+        const remarks = getDocRemarksText(r);
+        const status = r.type === 'OUT' ? (r.status || 'pending') : 'received';
+
+        if (items.length === 0) {
+          rawRows.push({
+            doc_number: docNumber,
+            factory_key: factoryKey,
+            factory_label: factoryLabel,
+            type: typeLabel,
+            tanggal: r.tanggal || '-',
+            pic,
+            item: '-',
+            part_name: '-',
+            part_no: '-',
+            qty: 0,
+            unit: '',
+            remarks,
+            status
+          });
+        } else {
+          items.forEach(it => {
+            rawRows.push({
+              doc_number: docNumber,
+              factory_key: factoryKey,
+              factory_label: factoryLabel,
+              type: typeLabel,
+              tanggal: r.tanggal || '-',
+              pic,
+              item: it.item || '-',
+              part_name: it.part_name || '-',
+              part_no: it.part_no || '-',
+              qty: Number(it.qty || 0),
+              unit: it.unit || '',
+              remarks,
+              status
+            });
+          });
+        }
+      });
+
+      filteredRows = keyword
+        ? rawRows.filter(row => matchesAllColumns(row, keyword))
+        : rawRows;
+
+      const tbody = document.getElementById('reportBody');
+      const colSpan = showFactoryCol ? 11 : 10;
+
+      if (filteredRows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="${colSpan}" style="text-align:center">Tidak ada data transaksi yang cocok</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filteredRows.map(row => `
+        <tr>
+          <td><strong>${escHtml(row.doc_number)}</strong></td>
+          ${showFactoryCol ? `<td>${getFactoryBadgeHtml(row.factory_key)}</td>` : ''}
+          <td>${escHtml(row.type)}</td>
+          <td>${escHtml(row.tanggal)}</td>
+          <td>${escHtml(row.pic)}</td>
+          <td>${escHtml(row.item)}</td>
+          <td>${escHtml(row.part_name)}</td>
+          <td>${escHtml(row.part_no)}</td>
+          <td>${row.qty.toLocaleString('id-ID')} ${escHtml(row.unit)}</td>
+          <td>${escHtml(row.remarks)}</td>
+          <td>${escHtml(row.status)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function formatPeriodeLabel(startVal, endVal, rows) {
+      if (startVal && endVal) {
+        return `${startVal} s/d ${endVal}`;
+      }
+      if (startVal && !endVal) {
+        return `Mulai ${startVal} s/d Terbaru`;
+      }
+      if (!startVal && endVal) {
+        return `Awal s/d ${endVal}`;
+      }
+
+      const validDates = rows
+        .map(r => String(r.tanggal || '').trim())
+        .filter(d => d && d !== '-')
+        .sort();
+
+      if (validDates.length === 0) return 'Semua Tanggal';
+      const minDate = validDates[0];
+      const maxDate = validDates[validDates.length - 1];
+      return minDate === maxDate ? minDate : `${minDate} s/d ${maxDate}`;
+    }
+
+    function exportExcel() {
+      if (filteredRows.length === 0) return alert('Tidak ada data untuk di-export');
+
+      const scopeInfo = getRoleScopeInfo();
+      const factoryScope = getEffectiveFactoryScope();
+      const typeSelect = document.getElementById('filterType');
+      const typeLabel = typeSelect ? typeSelect.options[typeSelect.selectedIndex].text : 'Semua Data';
+      const startVal = document.getElementById('startDate')?.value || '';
+      const endVal = document.getElementById('endDate')?.value || '';
+      const keywordVal = document.getElementById('searchPart')?.value.trim() || '';
+      const periodeText = formatPeriodeLabel(startVal, endVal, filteredRows);
+      const printedAt = new Date().toLocaleString('id-ID');
+
+      const factoryLabel = scopeInfo.mode === 'single'
+        ? (currentUser.factory_name || getFactoryLabel(scopeInfo.lockedFactory))
+        : (factoryScope === 'ALL' ? 'Factory Golf Ball 1 & 2' : getFactoryLabel(factoryScope));
+
+      let totalQtyExport = 0;
+      const bodyRowsHtml = filteredRows.map((row, index) => {
+        const qtyNum = Number(row.qty || 0);
+        totalQtyExport += qtyNum;
+        const bgRow = index % 2 === 1 ? '#f8fafc' : '#ffffff';
+
+        return `
+          <tr style="background-color:${bgRow};">
+            <td style="text-align:center;">${index + 1}</td>
+            <td>${escHtml(row.doc_number)}</td>
+            <td style="text-align:center;">${escHtml(row.factory_label)}</td>
+            <td style="text-align:center;">${escHtml(row.type)}</td>
+            <td style="text-align:center;">${escHtml(row.tanggal)}</td>
+            <td>${escHtml(row.pic)}</td>
+            <td>${escHtml(row.item)}</td>
+            <td>${escHtml(row.part_name)}</td>
+            <td>${escHtml(row.part_no)}</td>
+            <td style="text-align:right;">${qtyNum.toLocaleString('id-ID')}</td>
+            <td style="text-align:center;">${escHtml(row.unit || '-')}</td>
+            <td>${escHtml(row.remarks)}</td>
+            <td style="text-align:center;">${escHtml(row.status)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const excelHtml = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office"
+              xmlns:x="urn:schemas-microsoft-com:office:excel"
+              xmlns="http://www.w3.org/TR/REC-html40">
+        <head>
+          <meta charset="UTF-8" />
+          <style>
+            body { font-family: Calibri, Arial, sans-serif; font-size: 11pt; color: #0f172a; }
+            .report-title { font-size: 15pt; font-weight: bold; color: #1e3a8a; }
+            .report-subtitle { font-size: 11pt; font-weight: bold; color: #334155; }
+            .meta-label { font-weight: bold; color: #1e293b; width: 150px; }
+            table.data-table { border-collapse: collapse; width: 100%; }
+            table.data-table th {
+              background-color: #1e3a8a;
+              color: #ffffff;
+              font-weight: bold;
+              border: 1px solid #0f172a;
+              padding: 8px;
+              text-align: center;
+            }
+            table.data-table td {
+              border: 1px solid #cbd5e1;
+              padding: 6px 8px;
+              vertical-align: middle;
+            }
+            tr.total-row td {
+              background-color: #e2e8f0;
+              font-weight: bold;
+              border: 1px solid #0f172a;
+              padding: 8px;
+            }
+          </style>
+        </head>
+        <body>
+          <table>
+            <tr>
+              <td colspan="13" class="report-title">LAPORAN MUTASI BARANG (IN / OUT) - ${escHtml(factoryLabel.toUpperCase())}</td>
+            </tr>
+            <tr>
+              <td colspan="13" class="report-subtitle">Periode / Rentang Tanggal: ${escHtml(periodeText)}</td>
+            </tr>
+            <tr><td colspan="13"></td></tr>
+            <tr>
+              <td class="meta-label">Factory</td>
+              <td colspan="12">: ${escHtml(factoryLabel)}</td>
+            </tr>
+            <tr>
+              <td class="meta-label">Rentang Tanggal</td>
+              <td colspan="12">: ${escHtml(periodeText)}</td>
+            </tr>
+            <tr>
+              <td class="meta-label">Filter Tipe</td>
+              <td colspan="12">: ${escHtml(typeLabel)}</td>
+            </tr>
+            <tr>
+              <td class="meta-label">Pencarian Semua Kolom</td>
+              <td colspan="12">: ${escHtml(keywordVal || 'Semua')}</td>
+            </tr>
+            <tr>
+              <td class="meta-label">Tanggal Cetak</td>
+              <td colspan="12">: ${escHtml(printedAt)}</td>
+            </tr>
+            <tr><td colspan="13"></td></tr>
+          </table>
+
+          <table class="data-table" border="1">
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Doc Number</th>
+                <th>Factory</th>
+                <th>Tipe</th>
+                <th>Tanggal</th>
+                <th>PIC</th>
+                <th>Item</th>
+                <th>Part Name</th>
+                <th>Part Number</th>
+                <th>Qty</th>
+                <th>Unit</th>
+                <th>Remarks</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${bodyRowsHtml}
+              <tr class="total-row">
+                <td colspan="9" style="text-align:right;">TOTAL QTY (${filteredRows.length} Baris)</td>
+                <td style="text-align:right;">${totalQtyExport.toLocaleString('id-ID')}</td>
+                <td colspan="3"></td>
+              </tr>
+            </tbody>
+          </table>
+        </body>
+        </html>
+      `;
+
+      const safePeriodeFile = periodeText
+        .replace(/[^a-zA-Z0-9_-]+/g, '_')
+        .replace(/^_+|_+$/g, '');
+      const fileName = `Report_${factoryScope}_${safePeriodeFile || 'Data'}.xls`;
+
+      const blob = new Blob(['\uFEFF' + excelHtml], {
+        type: 'application/vnd.ms-excel;charset=utf-8;'
+      });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = fileName;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    window.addEventListener('pageshow', () => {
+      applySidebarState();
+      renderReport();
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        renderReport();
+      }
+    });
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === SIDEBAR_STATE_KEY) {
+        applySidebarState();
+      } else if (e.key === 'requests') {
+        renderReport();
+      } else if (e.key === SESSION_STORAGE_KEY && !e.newValue) {
+        window.location.href = '/index.html';
+      }
+    });
+
+    applyRoleLayout();
+    renderReport();
+  </script>
+</body>
+</html>
